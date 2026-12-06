@@ -4,6 +4,14 @@
 
 For local development, run PostgreSQL and Mailpit with Docker Compose, and run the FastAPI and Vite development servers locally.
 
+Create your local `.env` file from the example (it is not tracked by git, so each developer has their own):
+
+```bash
+cp .env.example .env
+```
+
+If port `5432` is already used on your machine, change the Postgres port in **both** places in `.env`: `POSTGRES_HOST_PORT` (used by Docker Compose) and the port inside `DATABASE_URL` (used by the backend). They must match.
+
 Start the supporting services:
 
 ```bash
@@ -21,6 +29,12 @@ Start the FastAPI development server:
 
 ```bash
 uv run fastapi dev
+```
+
+To use another port (for example, when `8000` is busy), pass `--port`:
+
+```bash
+uv run fastapi dev --port 8001
 ```
 
 In another terminal, from the project root, install the frontend dependencies and start the Vite development server:
@@ -41,6 +55,12 @@ Automatic interactive API documentation with Swagger UI: <http://localhost:8000/
 Mailpit: <http://localhost:8025>
 
 The frontend development server uses the backend at `http://localhost:8000`, as configured in `frontend/.env`.
+
+If your backend runs on another port, don't edit `frontend/.env`. Create `frontend/.env.local` instead (it is not tracked by git) and restart the Vite server:
+
+```
+VITE_API_URL=http://localhost:8001
+```
 
 ### Frontend Served by FastAPI
 
@@ -89,7 +109,7 @@ The `compose.override.yml` file adds local development settings, such as mountin
 
 The `compose.deploy.yml` file contains the deployment-specific settings, including HTTPS and automatic certificate handling. It is explicitly combined with `compose.yml` when deploying the application.
 
-The backend reads local settings from the `.env` file. Docker Compose also uses it for variable interpolation and passes the settings each container needs.
+The backend reads local settings from the `.env` file (create it with `cp .env.example .env`). Docker Compose also uses it for variable interpolation and passes the settings each container needs.
 
 After changing variables, make sure you restart the stack:
 
@@ -99,9 +119,17 @@ docker compose watch
 
 ## The `.env` File
 
-The tracked `.env` file contains local development defaults, passwords, and other configuration. Its hostnames use `localhost` for processes running on your machine. Docker Compose overrides hostnames such as the database and SMTP server with their Compose service names.
+The `.env` file is **not tracked by git**. The repository contains `.env.example` with safe local development defaults; copy it to `.env` and adjust it for your machine:
 
-Do not store deployment secrets in `.env`. Configure them as described in the [FastAPI Cloud deployment guide](./deployment.md) or the [Docker Compose deployment guide](./deployment-docker-compose.md).
+```bash
+cp .env.example .env
+```
+
+Its hostnames use `localhost` for processes running on your machine. Docker Compose overrides hostnames such as the database and SMTP server with their Compose service names.
+
+The backend reads `.env` directly and does not expand `${...}` variables, so write the password and port in `DATABASE_URL` explicitly. `POSTGRES_HOST_PORT` is used only by Docker Compose and must match the port in `DATABASE_URL`.
+
+Never commit `.env`, and do not store deployment secrets in it. Configure them as described in the [FastAPI Cloud deployment guide](./deployment.md) or the [Docker Compose deployment guide](./deployment-docker-compose.md).
 
 ## Pre-commit Hooks and Code Linting
 
