@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_layout/admin")({
   component: Admin,
   beforeLoad: async () => {
     const { data: user } = await UsersService.readUserMe()
-    if (!user.is_superuser) {
+    if (user.role === "member") {
       throw redirect({
         to: "/",
       })
@@ -45,7 +45,16 @@ function UsersTableContent() {
     isCurrentUser: currentUser?.id === user.id,
   }))
 
-  return <DataTable columns={columns} data={tableData} />
+  return (
+    <DataTable
+      columns={
+        currentUser?.role === "admin"
+          ? columns
+          : columns.filter((c) => c.id !== "actions")
+      }
+      data={tableData}
+    />
+  )
 }
 
 function UsersTable() {
@@ -57,6 +66,7 @@ function UsersTable() {
 }
 
 function Admin() {
+  const { user } = useAuth()
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -66,7 +76,7 @@ function Admin() {
             Manage user accounts and permissions
           </p>
         </div>
-        <AddUser />
+        {user?.role === "admin" && <AddUser />}
       </div>
       <UsersTable />
     </div>

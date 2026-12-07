@@ -164,3 +164,26 @@ You can also run `prek` manually on all files from the project root:
 ```bash
 uv run prek run --all-files
 ```
+
+## Role-based access
+
+Admin manages users, roles and active status. Manager can read users and metrics.
+Member can manage their own profile and password. All roles retain Items access;
+only Admin can bypass item ownership. Existing self-service account deletion remains
+available to non-admin users. Admin self-deletion remains forbidden.
+
+Authorization reads the database on every protected request, including requests
+using older JWTs. Registration and profile updates ignore access-related fields.
+The new migration preserves existing administrators and maps other users to Member.
+Downgrading maps Manager to an ordinary user, losing the Manager distinction.
+
+Run the existing prestart command to migrate and initialize the administrator.
+For optional local demo accounts, from backend run:
+
+```bash
+FASTAPI_ENV=development uv run python -m app.demo_users
+```
+
+This prompts for a password and creates manager@example.com and member@example.com
+only if absent. Existing accounts are not modified. It is never run at startup.
+No environment configuration changes are required.

@@ -20,9 +20,14 @@ const baseItems: Item[] = [
 export function AppSidebar() {
   const { user: currentUser } = useAuth()
 
-  const items = currentUser?.is_superuser
-    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
-    : baseItems
+  const items =
+    currentUser && currentUser.role !== "member"
+      ? [
+          ...baseItems,
+          { icon: Users, title: "Users", path: "/admin" },
+          { icon: Home, title: "Metrics", path: "/metrics" },
+        ]
+      : baseItems
 
   return (
     <Sidebar collapsible="icon">

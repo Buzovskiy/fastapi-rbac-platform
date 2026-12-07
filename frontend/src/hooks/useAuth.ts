@@ -24,6 +24,8 @@ const useAuth = () => {
     queryKey: ["currentUser"],
     queryFn: async () => (await UsersService.readUserMe()).data,
     enabled: isLoggedIn(),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: "always",
   })
 
   const signUpMutation = useMutation({
@@ -54,6 +56,7 @@ const useAuth = () => {
   })
 
   const logout = () => {
+    queryClient.clear()
     localStorage.removeItem("access_token")
     navigate({ to: "/login" })
   }
