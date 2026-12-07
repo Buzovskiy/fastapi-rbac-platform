@@ -74,7 +74,7 @@ test.describe("Admin user management", () => {
     const email = randomEmail()
     const password = randomPassword()
     const originalName = "Original Name"
-    const updatedName = "Updated Name"
+    const updatedName = `Updated Name ${email}`
 
     await page.getByRole("button", { name: "Add User" }).click()
     await page.getByPlaceholder("Email").fill(email)
@@ -95,7 +95,7 @@ test.describe("Admin user management", () => {
     await page.getByRole("button", { name: "Save" }).click()
 
     await expect(page.getByText("User updated successfully")).toBeVisible()
-    await expect(page.getByText(updatedName)).toBeVisible()
+    await expect(userRow.getByText(updatedName, { exact: true })).toBeVisible()
   })
 
   test("Delete a user successfully", async ({ page }) => {
